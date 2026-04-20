@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferilion Labs – Python Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red:#e81c1c; --red-dark:#c01010; --red-light:#fff3f3; --red-mid:#ffc8c8;
+    --bg:#f0f4ff;
+    --white:#ffffff;
+    --border:#dde3f5; --border2:#c8d0ea;
+    --text:#1a1d30; --text2:#4a5278; --muted:#8a90b8;
+    --green:#0a9450; --green-bg:#edfbf3; --green-border:#7adcaa;
+    --wrong:#d91818; --wrong-bg:#fff4f4; --wrong-border:#f5b0b0;
+    --shadow:0 2px 18px rgba(60,70,140,.09);
+    --shadow-lg:0 6px 32px rgba(60,70,140,.13);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;
+    background-image:radial-gradient(circle,rgba(100,120,220,.11) 1px,transparent 1px);
+    background-size:28px 28px;pointer-events:none;z-index:0;
+  }
+  @keyframes fade-up{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes blob{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.65;}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1;}}
+  @keyframes scan{to{left:200%;}}
+  @keyframes card-in{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes pfall{0%{transform:translateY(-16px) rotate(0);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+  /* ─── LANDING ─── */
+  #landing{
+    position:relative;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:1;padding:2.5rem 1rem;
+  }
+  .blob{
+    position:absolute;width:700px;height:700px;
+    background:radial-gradient(circle,rgba(232,28,28,.08) 0%,transparent 65%);
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    pointer-events:none;animation:blob 5s ease-in-out infinite;
+  }
+  .brand-name{
+    font-family:'Orbitron',monospace;font-size:clamp(1.9rem,5vw,3rem);font-weight:900;
+    color:var(--red);letter-spacing:.1em;text-transform:uppercase;
+    animation:fade-up .75s cubic-bezier(.22,1,.36,1) both;
+  }
+  .brand-sub{
+    font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--muted);
+    letter-spacing:.28em;text-transform:uppercase;margin-top:.5rem;
+    animation:fade-up .75s .08s cubic-bezier(.22,1,.36,1) both;
+  }
+  .landing-card{
+    margin-top:2.2rem;background:var(--white);
+    border:1.5px solid var(--border);border-top:3px solid var(--red);
+    border-radius:16px;padding:2.6rem 3rem;max-width:500px;width:100%;
+    text-align:center;box-shadow:var(--shadow);
+    animation:fade-up .75s .16s cubic-bezier(.22,1,.36,1) both;
+    position:relative;overflow:hidden;
+  }
+  .landing-card::after{
+    content:'';position:absolute;top:0;left:-100%;width:100%;height:3px;
+    background:linear-gradient(90deg,transparent,rgba(232,28,28,.4),transparent);
+    animation:scan 3.5s linear infinite;
+  }
+  .lc-title{font-family:'Orbitron',monospace;font-size:.88rem;color:var(--red);letter-spacing:.13em;text-transform:uppercase;margin-bottom:.6rem;font-weight:700;}
+  .lc-desc{color:var(--text2);font-size:.98rem;line-height:1.75;margin-bottom:1.9rem;font-weight:600;}
+  .stats-row{display:flex;justify-content:center;align-items:center;gap:1.6rem;margin-bottom:1.9rem;}
+  .stat{display:flex;flex-direction:column;align-items:center;gap:.18rem;}
+  .stat-num{font-family:'Orbitron',monospace;font-size:1.55rem;font-weight:700;color:var(--red);}
+  .stat-label{font-size:.64rem;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;font-weight:700;}
+  .divider{width:1px;height:42px;background:var(--border2);}
+  .start-btn{
+    display:inline-flex;align-items:center;gap:.6rem;
+    background:var(--red);color:#fff;
+    font-family:'Orbitron',monospace;font-size:.76rem;font-weight:700;
+    letter-spacing:.13em;text-transform:uppercase;
+    padding:.88rem 1.9rem;border:none;border-radius:10px;cursor:pointer;
+    transition:all .2s;box-shadow:0 4px 20px rgba(232,28,28,.26);
+    position:relative;overflow:hidden;
+  }
+  .start-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transition:left .4s;}
+  .start-btn:hover::before{left:100%;}
+  .start-btn:hover{background:var(--red-dark);transform:translateY(-2px);box-shadow:0 8px 28px rgba(232,28,28,.36);}
+  .start-btn:active{transform:translateY(0);}
+
+  /* ─── STICKY ─── */
+  #stickyBar{
+    position:fixed;top:0;left:0;right:0;
+    background:rgba(255,255,255,.97);backdrop-filter:blur(14px);
+    border-bottom:1.5px solid var(--border);z-index:100;padding:.48rem 1.5rem;
+    display:none;align-items:center;justify-content:space-between;gap:1rem;
+    box-shadow:0 2px 12px rgba(60,70,140,.07);
+  }
+  #stickyBar.show{display:flex;}
+  .sticky-brand{font-family:'Orbitron',monospace;font-size:.68rem;color:var(--red);letter-spacing:.11em;font-weight:700;}
+  .sticky-right{display:flex;align-items:center;gap:1rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);}
+  .sticky-score-val{color:var(--red);font-weight:700;}
+  .s-bar{flex:1;height:3px;background:var(--border2);border-radius:99px;min-width:80px;}
+  .s-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),#ff8888);border-radius:99px;transition:width .5s;}
+
+  /* ─── QUIZ ─── */
+  #quiz-page{display:none;position:relative;min-height:100vh;z-index:1;padding:2rem 1rem 5rem;}
+  .quiz-header{max-width:780px;margin:0 auto 1.6rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;border-bottom:1.5px solid var(--border);padding-bottom:1rem;}
+  .quiz-brand{font-family:'Orbitron',monospace;font-size:.83rem;color:var(--red);font-weight:700;letter-spacing:.09em;}
+  .score-badge{background:var(--red-light);border:1.5px solid var(--red-mid);border-radius:8px;padding:.3rem .85rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--red);font-weight:700;}
+  .prog-wrap{max-width:780px;margin:0 auto 1.8rem;}
+  .prog-info{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);margin-bottom:.38rem;letter-spacing:.04em;}
+  .prog-bar{height:5px;background:var(--border2);border-radius:99px;overflow:hidden;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--red),#ff9090);border-radius:99px;transition:width .5s cubic-bezier(.22,1,.36,1);width:0%;}
+
+  /* ─── Q CARDS ─── */
+  .q-wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:1.4rem;}
+  .q-card{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:1.5rem 1.7rem;position:relative;overflow:hidden;animation:card-in .4s cubic-bezier(.22,1,.36,1) both;box-shadow:var(--shadow);transition:border-color .28s,box-shadow .28s;}
+  .q-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red);border-radius:4px 0 0 4px;opacity:.28;transition:opacity .28s;}
+  .q-card.ok{border-color:var(--green-border);box-shadow:0 2px 14px rgba(10,148,80,.07);}
+  .q-card.ok::before{background:var(--green);opacity:1;}
+  .q-card.bad{border-color:var(--wrong-border);box-shadow:0 2px 14px rgba(217,24,24,.07);}
+  .q-card.bad::before{background:var(--wrong);opacity:1;}
+
+  .q-num{display:inline-flex;align-items:center;gap:.45rem;margin-bottom:.55rem;}
+  .q-num-badge{font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;color:var(--red);background:var(--red-light);border:1px solid var(--red-mid);border-radius:5px;padding:.06em .5em;}
+  .q-topic{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-weight:600;}
+
+  .q-text{font-size:1.02rem;font-weight:700;line-height:1.6;color:var(--text);margin-bottom:.85rem;}
+  .q-text code{font-family:'JetBrains Mono',monospace;background:var(--red-light);color:var(--red-dark);padding:.12em .36em;border-radius:4px;font-size:.87em;}
+
+  .code-block{background:#f5f8ff;border:1.5px solid var(--border2);border-left:4px solid var(--red);border-radius:8px;padding:.85rem 1.1rem;margin:0 0 1rem;font-family:'JetBrains Mono',monospace;font-size:.83rem;color:#2c3060;overflow-x:auto;line-height:1.8;white-space:pre;}
+
+  .options{display:flex;flex-direction:column;gap:.48rem;}
+  .opt{display:flex;align-items:flex-start;gap:.75rem;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:.72rem .95rem;cursor:pointer;text-align:left;transition:all .15s;font-family:'Nunito',sans-serif;font-size:.95rem;color:var(--text2);font-weight:600;}
+  .opt:hover:not(:disabled){border-color:var(--red);background:var(--red-light);color:var(--text);transform:translateX(3px);box-shadow:0 2px 10px rgba(232,28,28,.1);}
+  .opt:disabled{cursor:default;}
+  .opt-lbl{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;color:var(--muted);flex-shrink:0;margin-top:.18em;background:var(--border2);border-radius:4px;padding:.07em .38em;letter-spacing:.04em;min-width:20px;text-align:center;transition:all .15s;}
+  .opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green);box-shadow:0 2px 10px rgba(10,148,80,.12);}
+  .opt.correct .opt-lbl{background:var(--green);color:#fff;}
+  .opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong);box-shadow:0 2px 10px rgba(217,24,24,.12);}
+  .opt.wrong .opt-lbl{background:var(--wrong);color:#fff;}
+  .opt.reveal{border-color:var(--green);background:#f0fff8;color:var(--green);opacity:.8;}
+  .opt.reveal .opt-lbl{background:var(--green);color:#fff;}
+
+  .exp{display:none;margin-top:.85rem;padding:.78rem 1rem;border-radius:9px;font-size:.88rem;line-height:1.65;animation:fade-up .3s ease both;font-weight:600;}
+  .exp.ok-exp{background:var(--green-bg);border:1.5px solid var(--green-border);color:#085c32;}
+  .exp.bad-exp{background:var(--wrong-bg);border:1.5px solid var(--wrong-border);color:#8c0e0e;}
+  .exp-title{font-weight:800;font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;margin-bottom:.3rem;}
+
+  /* ─── RESULT ─── */
+  #result-page{display:none;min-height:100vh;position:relative;z-index:1;padding:4rem 1rem;}
+  .result-card{max-width:520px;width:100%;margin:0 auto;background:var(--white);border:1.5px solid var(--border);border-top:3px solid var(--red);border-radius:18px;padding:3rem 2.5rem;text-align:center;box-shadow:var(--shadow-lg);animation:fade-up .6s cubic-bezier(.22,1,.36,1) both;position:relative;overflow:hidden;}
+  .result-card::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:3px;background:linear-gradient(90deg,transparent,rgba(232,28,28,.5),transparent);animation:scan 2.5s linear infinite;}
+  .r-brand{font-family:'Orbitron',monospace;font-size:.8rem;color:var(--red);letter-spacing:.13em;margin-bottom:1.7rem;font-weight:700;}
+  .score-ring{width:150px;height:150px;margin:0 auto 1.5rem;position:relative;}
+  .score-ring svg{transform:rotate(-90deg);}
+  .ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring-big{font-family:'Orbitron',monospace;font-size:1.95rem;font-weight:900;color:var(--red);}
+  .ring-tot{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--muted);letter-spacing:.1em;}
+  .grade-text{font-family:'Orbitron',monospace;font-size:.98rem;font-weight:700;color:var(--text);margin-bottom:.38rem;letter-spacing:.05em;}
+  .grade-sub{color:var(--text2);font-size:.91rem;margin-bottom:1.7rem;line-height:1.6;font-weight:600;}
+  .r-stats{display:flex;justify-content:center;gap:1.7rem;margin-bottom:1.9rem;flex-wrap:wrap;}
+  .rst{text-align:center;}
+  .rst-val{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;}
+  .rst-val.g{color:var(--green);} .rst-val.r{color:var(--wrong);} .rst-val.m{color:var(--muted);} .rst-val.a{color:var(--red);}
+  .rst-lbl{font-size:.63rem;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin-top:.15rem;font-weight:700;}
+  .retry-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--white);border:2px solid var(--red);color:var(--red);font-family:'Orbitron',monospace;font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;padding:.75rem 1.6rem;border-radius:9px;cursor:pointer;font-weight:700;transition:all .2s;}
+  .retry-btn:hover{background:var(--red);color:#fff;box-shadow:0 6px 22px rgba(232,28,28,.26);transform:translateY(-1px);}
+  .particle{position:fixed;pointer-events:none;z-index:9999;animation:pfall linear both;}
+
+  @media(max-width:600px){
+    .landing-card{padding:2rem 1.2rem;}
+    .q-card{padding:1.1rem .95rem;}
+    .result-card{padding:2rem 1.1rem;}
+    .stats-row{gap:1rem;}
+  }
+</style>
+</head>
+<body>
+
+<div id="stickyBar">
+  <span class="sticky-brand">FERILION LABS</span>
+  <div class="sticky-right">
+    <span id="stickyQ">0/50</span>
+    <div class="s-bar"><div class="s-bar-fill" id="stickyFill" style="width:0%"></div></div>
+    <span>Score:&nbsp;<span class="sticky-score-val" id="stickyScore">0</span>/50</span>
+  </div>
+</div>
+
+<div id="landing">
+  <div class="blob"></div>
+  <div class="brand-name">Ferilion Labs</div>
+  <div class="brand-sub">Python Mastery Assessment</div>
+  <div class="landing-card">
+    <div class="lc-title">Python Interview Assessment</div>
+    <p class="lc-desc">Real-world, interview-grade Python questions.<br>Topics: Internals &middot; Memory &middot; Loops &middot; Types &middot; Operators &middot; GIL &amp; more.</p>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">50</div><div class="stat-label">Questions</div></div>
+      <div class="divider"></div>
+      <div class="stat"><div class="stat-num">50</div><div class="stat-label">Total Marks</div></div>
+      <div class="divider"></div>
+      <div class="stat"><div class="stat-num">1</div><div class="stat-label">Mark / Q</div></div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">&#9654;&nbsp;&nbsp;Click Here to Write the Assessment</button>
+  </div>
+</div>
+
+<div id="quiz-page">
+  <div class="quiz-header">
+    <div class="quiz-brand">FERILION LABS — Python Assessment</div>
+    <div class="score-badge">Score:&nbsp;<span id="liveScore">0</span> / 50</div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-info"><span id="progText">0 of 50 answered</span><span id="progPct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+  <div class="q-wrap" id="qWrap"></div>
+</div>
+
+<div id="result-page">
+  <div class="result-card">
+    <div class="r-brand">FERILION LABS</div>
+    <div class="score-ring">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle cx="75" cy="75" r="63" fill="none" stroke="#ffe0e0" stroke-width="10"/>
+        <circle cx="75" cy="75" r="63" fill="none" stroke="#e81c1c" stroke-width="10"
+          stroke-dasharray="396" stroke-dashoffset="396" stroke-linecap="round" id="ringCircle"
+          style="transition:stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)"/>
+      </svg>
+      <div class="ring-text">
+        <div class="ring-big" id="finalScore">0</div>
+        <div class="ring-tot">/ 50</div>
+      </div>
+    </div>
+    <div class="grade-text" id="gradeText">—</div>
+    <div class="grade-sub" id="gradeSub">—</div>
+    <div class="r-stats">
+      <div class="rst"><div class="rst-val g" id="correctCount">0</div><div class="rst-lbl">Correct</div></div>
+      <div class="rst"><div class="rst-val r" id="wrongCount">0</div><div class="rst-lbl">Wrong</div></div>
+      <div class="rst"><div class="rst-val m" id="skippedCount">0</div><div class="rst-lbl">Unattempted</div></div>
+      <div class="rst"><div class="rst-val a" id="pctScore">0%</div><div class="rst-lbl">Accuracy</div></div>
+    </div>
+    <button class="retry-btn" onclick="retryQuiz()">&#8635;&nbsp;&nbsp;Retake Assessment</button>
+  </div>
+</div>
+
+<script>
+const Q=[
+  {t:"Introduction",q:"What does it mean that Python is dynamically typed?",opts:["Variable types are checked at compile time","Variable types are determined and checked at runtime","Python variables have no type at all","Each variable must be declared with a type keyword"],ans:1,exp:"In Python, type-checking happens at runtime, not at compile time. A variable can hold different types over its lifetime — the type is bound to the object, not the variable name."},
+  {t:"Introduction",q:"What actually happens when you run a .py file with CPython?",opts:["Source code is directly executed line by line with no compilation step","Source is compiled to machine code then executed","Source is compiled to CPython bytecode (.pyc) then the interpreter executes that bytecode","Python transpiles to C before execution"],ans:2,exp:"CPython first compiles the source to bytecode (.pyc files), then the Python Virtual Machine (PVM) interprets that bytecode. There IS a compilation step, but not to native machine code."},
+  {t:"Introduction",q:"Which of the following is NOT a valid Python token type?",opts:["Identifier","Literal","Delimiter","Paragraph"],ans:3,exp:"Python tokens include: identifiers, keywords, literals, operators, delimiters, NEWLINE, INDENT, DEDENT. 'Paragraph' is not a token type."},
+  {t:"Introduction",q:"What will type(1_000_000) return in Python 3.6+?",opts:["SyntaxError — underscores are not valid in numeric literals","<class 'str'>","<class 'int'>","<class 'float'>"],ans:2,exp:"Python 3.6+ allows underscores as visual separators in numeric literals. 1_000_000 is just 1000000, an int."},
+  {t:"Operators",q:"What is the output?",code:"a = [1, 2]\nb = a\nprint(a is b, a == b)",opts:["True True","False True","True False","False False"],ans:0,exp:"`is` checks object identity (both refer to the same list), while `==` checks value equality. Since both are the same object and have same values, the output is True True."},
+  {t:"Operators",q:"What is the output?",code:"a = 5\nb = 10\nc = 15\nprint(a < b < c)",opts:["True","False","Error","Depends on Python version"],ans:0,exp:"Python supports chained comparisons. `a < b < c` is evaluated as `(a < b) and (b < c)`. Since both are True, the result is True."},
+  {t:"Variables",q:"What is printed?",code:"a = 5\nb = a\na = 10\nprint(b)",opts:["10","5","None","Error"],ans:1,exp:"Integers are immutable. When b = a, b points to int 5. When a = 10, a is rebound to a new int — b still points to 5."},
+  {t:"Variables",q:"Which statement about Python variable naming is CORRECT?",opts:["__dunder__ names are reserved for user code","A variable name can start with a digit if followed by letters","Single underscore prefix (_var) is a convention for internal/private use","Variable names are case-insensitive"],ans:2,exp:"_var is a convention signaling 'internal use' and is excluded from wildcard imports. Variable names are case-sensitive and cannot start with digits."},
+  {t:"Variables",q:"What does this print?",code:"x = y = z = []\nx.append(1)\nprint(y)",opts:["[]","[1]","Error","None"],ans:1,exp:"x, y, and z all point to the SAME list object. Appending via x mutates the shared object, so y also reflects the change."},
+  {t:"Variables",q:"What is the output?",code:"a = b = 10\nb += 5\nprint(a, b)",opts:["10 15","15 15","10 10","Error"],ans:0,exp:"Integers are immutable. b += 5 rebinds b to a new int object 15. a still points to the original int 10. Output: 10 15."},
+  {t:"Decision Making",q:"What is the output?",code:"x = 5\nif x > 2:\n    if x < 5:\n        print('A')\n    else:\n        print('B')\nelse:\n    print('C')",opts:["A","B","C","Error"],ans:1,exp:"Outer condition is True (5 > 2). Inner condition (5 < 5) is False, so the else block runs and prints 'B'."},
+  {t:"While Loop",q:"What is the output?",code:"i = 0\nwhile i < 4:\n    i += 1\n    if i == 2:\n        continue\n    print(i, end=' ')",opts:["1 2 3 4","1 3 4","2 3 4","1 3"],ans:1,exp:"i increments first. When i == 2, continue skips print. Output becomes 1 3 4."},
+  {t:"While Loop",q:"What is the output?",code:"i = 0\nwhile i < 3:\n    print(i, end=' ')\n    i += 1\n    if i == 2:\n        i += 1",opts:["0 1 2","0 1","0 1 3","0 2"],ans:1,exp:"Flow: i=0 → print 0 → i=1 → print 1 → i becomes 2, condition triggers i +=1 making i=3 → loop ends. So output is '0 1'."},
+  {t:"Memory",q:"Which module exposes Python's cyclic garbage collector?",opts:["sys","gc","mem","tracemalloc"],ans:1,exp:"The 'gc' module exposes the cyclic garbage collector. You can call gc.collect() manually and control collection thresholds."},
+  {t:"Operators",q:"What is the output?",code:"print(0 or False or 5)",opts:["0","False","5","Error"],ans:2,exp:"`or` returns the first truthy value. 0 and False are falsy, so it returns 5."},
+  {t:"Operators",q:"What is the output?",code:"a = [1,2]\nprint(a * 2)",opts:["[1,2,1,2]","[2,4]","Error","[[1,2],[1,2]]"],ans:0,exp:"The * operator repeats the list, not multiplies elements. So [1,2] * 2 → [1,2,1,2]."},
+  {t:"Operators",q:"What is the output?",code:"print(True and False or True)",opts:["True","False","Error","None"],ans:0,exp:"Operator precedence: `and` first → True and False = False, then False or True = True."},
+  {t:"Operators",q:"What is the result of 7 // 2 and -7 // 2 respectively?",opts:["3 and -3","3 and -4","3.5 and -3.5","3 and -3.5"],ans:1,exp:"// is floor division — rounds towards negative infinity. 7//2 = 3. -7//2 = -4 (not -3) because floor(-3.5) = -4."},
+  {t:"Operators",q:"What does the := operator do in Python 3.8+?",opts:["It is the strict equality operator","It assigns and returns a value within an expression (walrus operator)","It is the type annotation operator","It creates a deep copy of the right-hand side"],ans:1,exp:"The walrus operator := assigns a value to a variable as part of an expression. Example: if (n := len(data)) > 10: print(n) — assigns and tests in one step."},
+  {t:"Operators",q:"What is the output?",code:"print(True + True + False)",opts:["Error","TrueTrue","2","True"],ans:2,exp:"bool is a subclass of int. True == 1, False == 0. So True + True + False = 1 + 1 + 0 = 2."},
+  {t:"Operators",q:"What is the result of: not not not True",opts:["True","False","None","Error"],ans:1,exp:"not True = False, not False = True, not True = False. Three 'not' operations on True yields False."},
+  {t:"Operators",q:"What is the output?",code:"x = 10\nprint(x >> 1)",opts:["5","20","1","Error"],ans:0,exp:">> is a right bit-shift. 10 in binary is 1010; shifting right by 1 gives 0101 = 5. Equivalent to integer division by 2."},
+  {t:"Decision Making",q:"What is printed?",code:"x = 0\nif x:\n    print('A')\nelif x == 0:\n    print('B')\nelse:\n    print('C')",opts:["A","B","C","Nothing"],ans:1,exp:"`if x` evaluates 0 as falsy, so the first branch is skipped. `elif x == 0` is True, so 'B' is printed."},
+  {t:"Decision Making",q:"Which set of values is COMPLETELY falsy in Python?",opts:["0, '', [], {}, None, False","0, '', [], {}, None, False, 0.0, (), set()","Only None and False","0, None, False, '' and negative numbers"],ans:1,exp:"Python falsy values: False, None, 0, 0.0, 0j, '', b'', [], (), {}, set(). Negative numbers are truthy."},
+  {t:"Decision Making",q:"What does this print?",code:"a, b = 5, 10\nresult = 'yes' if a > b else 'no'\nprint(result)",opts:["yes","no","True","Error"],ans:1,exp:"The ternary expression evaluates `a > b` which is False (5 > 10), so the else branch 'no' is returned."},
+  {t:"Decision Making",q:"What is the output?",code:"x = 5\nif x > 3:\n    if x > 4:\n        print('A')\n    else:\n        print('B')\nelse:\n    print('C')",opts:["A","B","C","AB"],ans:0,exp:"x=5: outer `if x > 3` is True, inner `if x > 4` is also True (5 > 4), so 'A' is printed."},
+  {t:"Decision Making",q:"What is the output?",code:"val = None\nresult = val or 'default'\nprint(result)",opts:["None","default","True","Error"],ans:1,exp:"The `or` operator returns the first truthy value. None is falsy, so `or` evaluates the right side and returns 'default'."},
+  {t:"For Loop",q:"What is printed?",code:"for i in range(3):\n    pass\nprint(i)",opts:["Error — i is not defined outside loop","2","3","0"],ans:1,exp:"In Python, the loop variable persists after the loop ends. range(3) iterates 0, 1, 2 — so i is 2 after the loop."},
+  {t:"For Loop",q:"What is the output?",code:"result = [x**2 for x in range(5) if x % 2 == 0]\nprint(result)",opts:["[0, 4, 16]","[1, 9, 25]","[0, 1, 4, 9, 16]","[4, 16]"],ans:0,exp:"range(5) gives 0..4. Filtering even: 0, 2, 4. Squaring: 0, 4, 16."},
+  {t:"For Loop",q:"What is the output?",code:"for i in range(1, 10, 3):\n    print(i, end=' ')",opts:["1 4 7","1 3 6 9","1 4 7 10","3 6 9"],ans:0,exp:"range(1, 10, 3) starts at 1, steps by 3, stops before 10: 1, 4, 7."},
+  {t:"For Loop",q:"What is the output?",code:"for i in range(3):\n    for j in range(3):\n        if i == j:\n            break\n    else:\n        print(i)",opts:["0 1 2","Nothing — the else never runs","Only 0","Error"],ans:1,exp:"The for-else clause runs ONLY if the loop completed without a break. For every i in range(3), the inner loop breaks when j==i, so else never executes. Nothing is printed."},
+  {t:"For Loop",q:"What is the output?",code:"data = {'a': 1, 'b': 2}\nfor k, v in data.items():\n    print(k, v, end=' | ')",opts:["a 1 | b 2 |","('a', 1) | ('b', 2) |","a | b |","Error"],ans:0,exp:"dict.items() yields (key, value) tuples unpacked into k and v. Each pair prints as 'key value' separated by ' | '."},
+  {t:"While Loop",q:"What is the output?",code:"x = 5\nwhile x > 0:\n    x -= 2\nprint(x)",opts:["0","-1","1","Error"],ans:1,exp:"x goes 5 → 3 → 1 → -1. The condition x > 0 becomes False when x = -1, so the loop ends and prints -1."},
+  {t:"While Loop",q:"What is printed?",code:"i = 0\nwhile i < 5:\n    i += 1\n    if i == 3:\n        continue\n    print(i, end=' ')",opts:["1 2 3 4 5","1 2 4 5","0 1 2 4 5","1 2 3 4"],ans:1,exp:"i increments BEFORE the check, so when i==3, continue skips the print. Output: 1 2 4 5."},
+  {t:"While Loop",q:"What is the output?",code:"count = 0\nwhile True:\n    count += 1\n    if count == 3:\n        break\nprint(count)",opts:["2","3","4","Infinite loop — no output"],ans:1,exp:"The loop runs until count reaches 3, then break exits. print(count) outputs 3."},
+  {t:"While Loop",q:"What happens with a continue statement inside a while loop?",opts:["The loop exits immediately","The current iteration is skipped and the condition is re-evaluated","The loop runs once more then exits","Python raises a ContinueError"],ans:1,exp:"`continue` skips the rest of the current iteration's body and jumps back to re-evaluate the loop condition. The loop keeps running."},
+  {t:"Iterables",q:"What is the difference between an iterable and an iterator?",opts:["They are the same thing","An iterable has __iter__; an iterator has both __iter__ and __next__","An iterator is a type of list; an iterable is any sequence","An iterable has __next__; an iterator has __iter__"],ans:1,exp:"An iterable implements __iter__ (returns an iterator). An iterator implements both __iter__ (returns itself) and __next__ (returns the next value)."},
+  {t:"Decision Making",q:"What is printed?",  code:"x = []\nif x:\n    print('A')\nelif not x:\n    print('B')\nelse:\n    print('C')",
+  opts:["A","B","C","Error"],
+  ans:1,
+  exp:"An empty list is falsy in Python, so `if x` is False. The `elif not x` becomes True, so 'B' is printed."
+},
+  {t:"Operators",q:"What is the output?",code:"print(0 and 5)",opts:["0","5","False","Error"],ans:0,exp:"`and` returns the first falsy value. Since 0 is falsy, it returns 0."},
+
+{t:"Operators",q:"What is the output?",code:"print(2 ** 3 ** 2)",opts:["64","512","256","Error"],ans:1,exp:"Exponentiation is right-associative: 3**2 = 9, then 2**9 = 512."},
+
+{t:"Operators",q:"What is the output?",code:"print(-3 // 2)",opts:["-1","-2","1","Error"],ans:1,exp:"Floor division rounds toward negative infinity. -3//2 = -1.5 → -2."},
+
+{t:"Operators",q:"What is the output?",code:"print(bool(0) or bool(5) and bool(''))",opts:["True","False","0","Error"],ans:1,exp:"Operator precedence: `and` evaluated first → bool(5) and bool('') = True and False = False. Then bool(0) or False = False."},
+  {t:"Mutables/Immutables",q:"Which of these types are IMMUTABLE in Python?",opts:["list, tuple, dict","str, bytes, frozenset, tuple, int, float","str, list, int","dict, set, tuple"],ans:1,exp:"Immutable types: int, float, complex, bool, str, bytes, tuple, frozenset, NoneType. Mutable: list, dict, set, bytearray."},
+  {t:"Mutables/Immutables",q:"What is the output?",code:"def add(item, lst=[]):\n    lst.append(item)\n    return lst\n\nprint(add(1))\nprint(add(2))",opts:["[1]\n[2]","[1]\n[1, 2]","Error","[1, 2]\n[1, 2]"],ans:1,exp:"Mutable default arguments are created ONCE when the function is defined. The default list persists across calls — a classic Python gotcha. Use lst=None and check inside instead."},
+  {t:"Mutables/Immutables",q:"What is the output?",code:"t = (1, 2, [3, 4])\nt[2].append(5)\nprint(t)",opts:["Error — tuples are immutable","(1, 2, [3, 4, 5])","(1, 2, [3, 4])","Error — list in tuple cannot be modified"],ans:1,exp:"Tuples are immutable (can't reassign elements), but t[2] is a mutable list. The tuple still holds the same reference — you're mutating the list object, not the tuple."},
+  {t:"Mutables/Immutables",q:"What is the output?",code:"a = [1, 2, 3]\nb = a\nb += [4]\nprint(a)",opts:["[1, 2, 3]","[1, 2, 3, 4]","Error","[4]"],ans:1,exp:"b = a makes b an alias for the same list. b += [4] calls __iadd__ which mutates in-place. So a is also affected (unlike b = b + [4] which would create a new list)."},
+  {t:"Advanced",q:"What does id() return in CPython?",opts:["A unique UUID for the object","The memory address of the object","The hash value of the object","The number of references to the object"],ans:1,exp:"In CPython, id() returns the memory address of the object. This is an implementation detail — other Python implementations (PyPy, Jython) may return something different."},
+  {t:"Advanced",q:"What is the output?",code:"a = 'hello'\nb = 'hello'\nprint(a is b)",opts:["Always False — two separate string objects","Always True — CPython interns short identifier-like strings","Depends on Python version","TypeError"],ans:1,exp:"CPython interns string literals that look like identifiers. 'hello' satisfies this, so a and b point to the same interned string object."},
+  {t:"Advanced",q:"What is the output?",code:"x = [1, 2, 3, 4, 5]\nprint(x[1:4:2])",opts:["[2, 4]","[2, 3, 4]","[1, 3, 5]","[2, 4, 5]"],ans:0,exp:"Slice [1:4:2] starts at index 1 (value 2), stops before index 4, steps by 2. Indices 1 and 3 → values 2 and 4."},
+  {t:"Advanced",q:"Which statement is TRUE about Python's 'is' vs '=='?",opts:["'is' checks value equality; '==' checks identity","'is' checks identity (same object in memory); '==' checks value equality","They are always equivalent for built-in types","'==' uses the id() function internally"],ans:1,exp:"'is' tests object identity (same id()), while '==' tests value equality (calls __eq__). Always use '==' for value comparisons. Use 'is' only for None checks."}
+];
+
+let shuffled=[],score=0,answered=0,nCorrect=0,nWrong=0;
+
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function startQuiz(){
+  shuffled=shuffle(Q);score=0;answered=0;nCorrect=0;nWrong=0;
+  document.getElementById('landing').style.display='none';
+  document.getElementById('quiz-page').style.display='block';
+  render();updateProg();
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function render(){
+  const wrap=document.getElementById('qWrap');
+  wrap.innerHTML='';
+  shuffled.forEach((q,idx)=>{
+    const opts=shuffle(q.opts.map((o,i)=>({t:o,i})));
+    const card=document.createElement('div');
+    card.className='q-card';card.id='q'+idx;
+    card.style.animationDelay=Math.min(idx*.028,.8)+'s';
+    // q.q is plain text only — no code content in the question string
+    const qHtml=q.q.replace(/`([^`]+)`/g,'<code>$1</code>');
+    // code block only from q.code — never duplicated
+    const codeHtml=q.code?'<div class="code-block">'+esc(q.code)+'</div>':'';
+    const labels=['A','B','C','D'];
+    const optsHtml=opts.map((o,oi)=>{
+      const txt=o.t.replace(/`([^`]+)`/g,'<code>$1</code>');
+      return '<button class="opt" onclick="pick('+idx+','+o.i+',this,'+q.ans+')" data-oi="'+o.i+'"><span class="opt-lbl">'+labels[oi]+'</span><span>'+txt+'</span></button>';
+    }).join('');
+    card.innerHTML=
+      '<div class="q-num"><span class="q-num-badge">'+String(idx+1).padStart(2,'0')+'</span><span class="q-topic">'+q.t+'</span></div>'+
+      '<div class="q-text">'+qHtml+'</div>'+
+      codeHtml+
+      '<div class="options" id="o'+idx+'">'+optsHtml+'</div>'+
+      '<div class="exp" id="e'+idx+'"></div>';
+    wrap.appendChild(card);
+  });
+}
+
+function pick(idx,selI,btn,correctI){
+  const oEl=document.getElementById('o'+idx);
+  const eEl=document.getElementById('e'+idx);
+  const card=document.getElementById('q'+idx);
+  const q=shuffled[idx];
+  oEl.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.onclick=null;});
+  const ok=selI===correctI;
+  if(ok){
+    btn.classList.add('correct');score++;answered++;nCorrect++;card.classList.add('ok');
+    eEl.className='exp ok-exp';eEl.innerHTML='<div class="exp-title">&#10003; Correct!</div>'+q.exp;eEl.style.display='block';
+  } else {
+    btn.classList.add('wrong');answered++;nWrong++;card.classList.add('bad');
+    oEl.querySelectorAll('.opt').forEach(b=>{if(parseInt(b.dataset.oi)===correctI)b.classList.add('reveal');});
+    eEl.className='exp bad-exp';eEl.innerHTML='<div class="exp-title">&#10007; Incorrect</div>'+q.exp;eEl.style.display='block';
+  }
+  updateProg();updateScore();
+  if(answered===shuffled.length)setTimeout(showResult,750);
+}
+
+function updateProg(){
+  const pct=Math.round((answered/shuffled.length)*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progText').textContent=answered+' of '+shuffled.length+' answered';
+  document.getElementById('progPct').textContent=pct+'%';
+  document.getElementById('stickyQ').textContent=answered+'/'+shuffled.length;
+  document.getElementById('stickyFill').style.width=pct+'%';
+}
+function updateScore(){
+  document.getElementById('liveScore').textContent=score;
+  document.getElementById('stickyScore').textContent=score;
+}
+
+function showResult(){
+  document.getElementById('quiz-page').style.display='none';
+  document.getElementById('stickyBar').classList.remove('show');
+  document.getElementById('result-page').style.display='block';
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('correctCount').textContent=nCorrect;
+  document.getElementById('wrongCount').textContent=nWrong;
+  document.getElementById('skippedCount').textContent=shuffled.length-answered;
+  document.getElementById('pctScore').textContent=Math.round((score/shuffled.length)*100)+'%';
+  const circ=2*Math.PI*63;
+  setTimeout(()=>{document.getElementById('ringCircle').style.strokeDashoffset=circ-(score/shuffled.length)*circ;},200);
+  const pct=(score/shuffled.length)*100;
+  const grades=[[90,'&#11088; Elite Python Developer','Outstanding! You think like the CPython devs.'],[75,'&#128293; Advanced Pythonista','Strong fundamentals with solid internals knowledge.'],[60,'&#9989; Intermediate Developer','Good understanding. Dive deeper into memory &amp; GIL.'],[40,'&#128218; Developing Skills','Keep practising. Focus on mutability and iteration.'],[0,'&#128640; Keep Learning',"Review Python fundamentals thoroughly. You'll get there!"]];
+  const [,g,s]=grades.find(([t])=>pct>=t);
+  document.getElementById('gradeText').innerHTML=g;
+  document.getElementById('gradeSub').textContent=s;
+  if(pct>=60)confetti();
+}
+
+function confetti(){
+  const cols=['#e81c1c','#ff8888','#ffd0d0','#c01010','#ffb0b0','#ffe0e0','#ff6060'];
+  for(let i=0;i<70;i++){
+    const p=document.createElement('div');p.className='particle';
+    const sz=6+Math.random()*8;
+    p.style.cssText='left:'+Math.random()*100+'vw;top:-12px;background:'+cols[Math.floor(Math.random()*cols.length)]+';animation-duration:'+(1.5+Math.random()*2)+'s;animation-delay:'+(Math.random()*.8)+'s;width:'+sz+'px;height:'+sz+'px;border-radius:'+(Math.random()>.5?'50%':'3px')+';';
+    document.body.appendChild(p);
+    p.addEventListener('animationend',()=>p.remove());
+  }
+}
+
+function retryQuiz(){
+  document.getElementById('result-page').style.display='none';
+  document.getElementById('landing').style.display='flex';
+}
+
+window.addEventListener('scroll',()=>{
+  const bar=document.getElementById('stickyBar');
+  if(document.getElementById('quiz-page').style.display==='block'){
+    window.scrollY>80?bar.classList.add('show'):bar.classList.remove('show');
+  }
+});
+</script>
+</body>
+</html>
